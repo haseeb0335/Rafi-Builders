@@ -1,19 +1,113 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   FiArrowUpRight, FiShield, FiSliders, FiCalendar, FiHeadphones, 
   FiPlay, FiArrowRight, FiMenu, FiX, FiMail, FiPhone, FiMapPin,
-  FiMaximize
+  FiMaximize, FiTag, FiClock
 } from 'react-icons/fi';
 
 export default function RafiRealEstate() {
   const [mobileMenu, setMobileMenu] = useState(false);
   
-  // Filter States
+  // Interactive Filter States
   const [activeCategory, setActiveCategory] = useState('ALL');
-  const [location, setLocation] = useState('');
+  const [locationQuery, setLocationQuery] = useState('');
   const [plotSize, setPlotSize] = useState('All');
 
   const categories = ['ALL', 'RESIDENTIAL VILLAS', 'COMMERCIAL HUBS', 'LUXURY PLOTS'];
+
+  // Robust Live Real Estate Database Array
+  const propertiesDatabase = useMemo(() => [
+    {
+      id: 1,
+      title: "The Pinecrest Estate",
+      category: "RESIDENTIAL VILLAS",
+      status: "For Sale",
+      location: "Jinnah Avenue, Phase 1",
+      specs: "450 Sq. Yds • 4 Bedrooms • Panoramic View",
+      size: "500", // Fits under 500 block grouping
+      price: "$1,250,000",
+      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600"
+    },
+    {
+      id: 2,
+      title: "Lakeside Luxury Villa",
+      category: "RESIDENTIAL VILLAS",
+      status: "For Rent",
+      location: "Sunset Boulevard, Phase 2",
+      specs: "600 Sq. Yds • 5 Bedrooms • Private Pool Lounge",
+      size: "1000", 
+      price: "$4,500 / mo",
+      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=600"
+    },
+    {
+      id: 3,
+      title: "The Horizon Mansion",
+      category: "RESIDENTIAL VILLAS",
+      status: "Under Construction",
+      location: "Main Ikhtiar Road, Phase 1",
+      specs: "500 Sq. Yds • 4 Bedrooms • Executive Terrace",
+      size: "500",
+      price: "Est. $950,000",
+      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=600"
+    },
+    {
+      id: 4,
+      title: "Infinity Corporate Plaza",
+      category: "COMMERCIAL HUBS",
+      status: "Under Construction",
+      location: "Commercial Avenue, Sector C",
+      specs: "1000 Sq. Yds • High-Rise Corporate Offices",
+      size: "1000",
+      price: "Inquire for Rates",
+      image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=600"
+    },
+    {
+      id: 5,
+      title: "Prime Crest Corner Plot",
+      category: "LUXURY PLOTS",
+      status: "For Sale",
+      location: "Jinnah Avenue, Phase 4",
+      specs: "250 Sq. Yds • Facing Central Theme Park",
+      size: "250",
+      price: "$320,000",
+      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=600"
+    },
+    {
+      id: 6,
+      title: "Midway Executive Commercial Arcade",
+      category: "COMMERCIAL HUBS",
+      status: "For Rent",
+      location: "Midway Commercial, Phase 1",
+      specs: "125 Sq. Yds • Triple Story Showroom Space",
+      size: "125",
+      price: "$2,800 / mo",
+      image: "https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=600"
+    }
+  ], []);
+
+  // Live Structural Filter Logic Processing Engine
+  const filteredProperties = useMemo(() => {
+    return propertiesDatabase.filter(item => {
+      const matchCategory = activeCategory === 'ALL' || item.category === activeCategory;
+      const matchLocation = item.location.toLowerCase().includes(locationQuery.toLowerCase());
+      const matchSize = plotSize === 'All' || item.size === plotSize;
+      return matchCategory && matchLocation && matchSize;
+    });
+  }, [propertiesDatabase, activeCategory, locationQuery, plotSize]);
+
+  // Quick Segment Setter Helpers
+  const handleSegmentTrigger = (statusType) => {
+    setActiveCategory('ALL');
+    setLocationQuery('');
+    setPlotSize('All');
+    
+    setTimeout(() => {
+      const targetElement = document.getElementById('projects');
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+  };
 
   const stats = [
     {
@@ -46,37 +140,8 @@ export default function RafiRealEstate() {
     }
   ];
 
-  const featuredProjects = [
-    {
-      id: 1,
-      title: "The Pinecrest Estate",
-      specs: "450 Sq. Yds • 4 Bedrooms • Panoramic View",
-      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600"
-    },
-    {
-      id: 2,
-      title: "Lakeside Luxury Villa",
-      specs: "600 Sq. Yds • 5 Bedrooms • Private Pool Lounge",
-      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=600"
-    },
-    {
-      id: 3,
-      title: "The Horizon Mansion",
-      specs: "500 Sq. Yds • 4 Bedrooms • Executive Terrace",
-      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=600"
-    }
-  ];
-
-  // Structural Form Search Handlers
-  const handleApplyFilters = (e) => {
-    e.preventDefault();
-    const activeFilters = { category: activeCategory, location, plotSize };
-    console.log("Filtering structural project database using updates:", activeFilters);
-    // Ready to plug your query updates or backend fetch handler directly right here!
-  };
-
   return (
-    <div className="min-h-screen bg-[#0A0D14] text-slate-100 font-sans antialiased selection:bg-white/10">
+    <div className="min-h-screen bg-[#0A0D14] text-slate-100 font-sans antialiased selection:bg-white/10 scroll-smooth">
 
       {/* ================= HERO FRAMEWORK ================= */}
       <section className="relative w-full min-h-screen flex flex-col justify-between bg-[#0A0D14]">
@@ -90,24 +155,28 @@ export default function RafiRealEstate() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-transparent to-black/40" />
         </div>
 
-        {/* Global Nav Strip Layout */}
+        {/* Global Functional Nav Strip Layout */}
         <nav className="relative z-30 max-w-7xl mx-auto w-full px-6 sm:px-12 h-24 flex justify-between items-center border-b border-white/5 backdrop-blur-md bg-transparent">
-          <div className="flex flex-col text-left text-white cursor-pointer">
+          <div onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex flex-col text-left text-white cursor-pointer">
             <span className="text-2xl font-black tracking-widest uppercase leading-none">Rafi</span>
             <span className="text-[9px] font-bold tracking-[0.25em] text-slate-400 uppercase mt-1">Real Estate & Builders</span>
           </div>
 
+          {/* Interactive Navigation Scroll Links */}
           <div className="hidden md:flex items-center gap-10 text-[11px] font-bold uppercase tracking-widest text-slate-400">
             <a href="#about" className="hover:text-white transition-colors relative py-1 group">Why Choose Us</a>
             <a href="#projects" className="hover:text-white transition-colors relative py-1 group">Our Projects</a>
-            <a href="#contact" className="hover:text-white transition-colors relative py-1 group">Contact</a>
+            <a href="#contact" className="hover:text-white transition-colors relative py-1 group">Contact Direct</a>
           </div>
 
           <div className="hidden md:block">
-            <button className="bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-wider px-6 py-3.5 rounded-full transition-all shadow-xl flex items-center gap-2 cursor-pointer hover:scale-103">
+            <a 
+              href="#contact"
+              className="bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-wider px-6 py-3.5 rounded-full transition-all shadow-xl inline-flex items-center gap-2 cursor-pointer hover:scale-103"
+            >
               <span>Get Consultation</span>
               <FiArrowUpRight className="text-sm" />
-            </button>
+            </a>
           </div>
 
           <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden text-white text-2xl p-2 cursor-pointer">
@@ -130,14 +199,20 @@ export default function RafiRealEstate() {
             </p>
             
             <div className="flex flex-wrap items-center gap-4 pt-6">
-              <button className="bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-widest px-8 h-14 rounded-full transition-all flex items-center gap-2 cursor-pointer shadow-lg hover:scale-102">
-                <span>Calculate Project Cost</span>
+              <button 
+                onClick={() => handleSegmentTrigger('Under Construction')}
+                className="bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-widest px-8 h-14 rounded-full transition-all flex items-center gap-2 cursor-pointer shadow-lg hover:scale-102"
+              >
+                <span>Under Construction Portfolio</span>
                 <FiArrowRight />
               </button>
-              <button className="flex items-center gap-3 text-white hover:text-slate-200 text-xs font-bold uppercase tracking-widest transition-colors bg-white/5 hover:bg-white/10 backdrop-blur-md px-6 h-14 rounded-full cursor-pointer border border-white/10">
+              <a 
+                href="#contact"
+                className="flex items-center gap-3 text-white hover:text-slate-200 text-xs font-bold uppercase tracking-widest transition-colors bg-white/5 hover:bg-white/10 backdrop-blur-md px-6 h-14 rounded-full cursor-pointer border border-white/10"
+              >
                 <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-slate-950"><FiPlay className="text-[10px] translate-x-0.5" /></span>
                 <span>Watch Brand Video</span>
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -156,18 +231,18 @@ export default function RafiRealEstate() {
           <span className="text-xs text-slate-500 font-mono tracking-widest">RAFI // CORPORATE HUB</span>
         </div>
 
-        {/* Mobile Navigation Dropdown Overlay */}
+        {/* Mobile Navigation Dropdown Overlay Drawer */}
         <div className={`fixed inset-0 bg-[#0A0D14] z-50 flex flex-col justify-center items-center transition-all duration-300 ${mobileMenu ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'}`}>
           <button onClick={() => setMobileMenu(false)} className="absolute top-6 right-6 text-white text-3xl p-2 cursor-pointer"><FiX /></button>
           <div className="flex flex-col items-center gap-8 text-center text-lg font-bold text-white uppercase tracking-widest">
             <a href="#about" onClick={() => setMobileMenu(false)}>Why Choose Us</a>
             <a href="#projects" onClick={() => setMobileMenu(false)}>Our Projects</a>
-            <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
+            <a href="#contact" onClick={() => setMobileMenu(false)}>Contact Direct</a>
           </div>
         </div>
       </section>
 
-      {/* ================= INTERACTIVE OVERLAPPED SEARCH FILTER BLOCK ================= */}
+      {/* ================= DYNAMIC MULTI-FUNCTION SEARCH FILTER BLOCK ================= */}
       <div className="w-full max-w-6xl mx-auto px-6 relative z-40 -translate-y-12 lg:-translate-y-16">
         <div className="w-full bg-[#0E131F]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 lg:p-8 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
           
@@ -188,8 +263,8 @@ export default function RafiRealEstate() {
             ))}
           </div>
 
-          {/* Core Input Entry Form Fields */}
-          <form onSubmit={handleApplyFilters} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          {/* Interactive Inputs Matrix Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             
             {/* Field Set 1: Project Location Query Input */}
             <div className="md:col-span-5 space-y-2 text-left">
@@ -198,9 +273,9 @@ export default function RafiRealEstate() {
               </label>
               <input
                 type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Jinnah Avenue, Phase 1..."
+                value={locationQuery}
+                onChange={(e) => setLocationQuery(e.target.value)}
+                placeholder="Type location (e.g. Jinnah, Sunset...)"
                 className="w-full h-14 bg-white/[0.03] border border-white/10 rounded-xl px-4 text-xs font-medium text-white placeholder-slate-500 focus:outline-hidden focus:border-white/30 focus:bg-white/[0.05] transition-all"
               />
             </div>
@@ -223,18 +298,18 @@ export default function RafiRealEstate() {
               </select>
             </div>
 
-            {/* Action Trigger Button Pillar */}
+            {/* Reset Action Indicator Trigger */}
             <div className="md:col-span-3">
               <button
-                type="submit"
-                className="w-full h-14 bg-white hover:bg-slate-200 text-slate-950 font-bold text-xs uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-xl hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                onClick={() => { setLocationQuery(''); setPlotSize('All'); setActiveCategory('ALL'); }}
+                className="w-full h-14 bg-white/5 border border-white/10 hover:bg-white hover:text-slate-950 font-bold text-xs uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <FiSliders className="text-sm shrink-0" />
-                <span>Apply Filters</span>
+                <span>Reset Parameters</span>
               </button>
             </div>
 
-          </form>
+          </div>
         </div>
       </div>
 
@@ -277,43 +352,83 @@ export default function RafiRealEstate() {
         </div>
       </section>
 
-      {/* ================= RESIDENTIAL ARCHIVE SECTION ================= */}
+      {/* ================= REAL ESTATE ARCHIVE COMPREHENSIVE VIEW ================= */}
       <section id="projects" className="max-w-7xl mx-auto px-6 sm:px-12 py-12 space-y-14">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-left border-b border-white/5 pb-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-500 block mb-1">Our Portfolio</span>
-            <h2 className="text-3xl font-light text-white tracking-tight">Homes where your <span className="font-semibold">legacy begins</span></h2>
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-500 block mb-1">Our Active Assets Portfolio</span>
+            <h2 className="text-3xl font-light text-white tracking-tight">
+              Homes where your <span className="font-semibold">legacy begins</span>
+            </h2>
           </div>
-          <button className="text-xs font-bold uppercase tracking-widest text-white bg-white/5 border border-white/10 hover:bg-white hover:text-slate-950 px-6 py-3 rounded-full transition-all flex items-center gap-2 cursor-pointer shadow-xs">
-            <span>View All Real Estate Projects</span>
-            <FiArrowRight />
-          </button>
+          
+          {/* Quick Informational Active Counter */}
+          <div className="text-[10px] uppercase font-bold tracking-widest bg-white/5 px-4 py-2 border border-white/10 rounded-xl text-slate-400">
+            Showing <span className="text-white font-black px-1">{filteredProperties.length}</span> Matching Properties
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-          {featuredProjects.map((project) => (
-            <div key={project.id} className="group bg-white/[0.01] border border-white/5 rounded-3xl overflow-hidden hover:bg-white/[0.02] hover:border-white/10 transition-all duration-300 flex flex-col shadow-2xl">
-              <div className="h-72 w-full overflow-hidden bg-slate-900 relative">
-                <img src={project.image} alt={project.title} className="w-full h-full object-cover transform group-hover:scale-103 transition-all duration-500 ease-out" />
-              </div>
-              <div className="p-6 flex-grow flex flex-col justify-between space-y-6">
-                <div>
-                  <h4 className="text-base font-semibold text-white">{project.title}</h4>
-                  <p className="text-xs text-slate-400 font-medium mt-1">{project.specs}</p>
+        {/* Dynamic Display Grid Matrix */}
+        {filteredProperties.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
+            {filteredProperties.map((project) => (
+              <div key={project.id} className="group bg-white/[0.01] border border-white/5 rounded-3xl overflow-hidden hover:bg-white/[0.02] hover:border-white/10 transition-all duration-300 flex flex-col shadow-2xl relative">
+                
+                {/* Reactive Status Strip Tags */}
+                <div className="absolute top-4 left-4 z-20 flex flex-col gap-1.5">
+                  <span className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-md shadow-md flex items-center gap-1.5 text-white ${
+                    project.status === 'For Sale' ? 'bg-emerald-600/90' : 
+                    project.status === 'For Rent' ? 'bg-sky-600/90' : 'bg-amber-600/90'
+                  }`}>
+                    {project.status === 'Under Construction' ? <FiClock /> : <FiTag />}
+                    {project.status}
+                  </span>
                 </div>
-                <div className="border-t border-white/5 pt-4 flex justify-between items-center">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">Project Details</span>
-                  <div className="w-8 h-8 rounded-full bg-white/5 group-hover:bg-white group-hover:text-slate-950 flex items-center justify-center text-slate-400 transition-all text-xs">
-                    <FiArrowRight />
+
+                <div className="h-64 w-full overflow-hidden bg-slate-900 relative">
+                  <img src={project.image} alt={project.title} className="w-full h-full object-cover transform group-hover:scale-103 transition-all duration-500 ease-out" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-transparent to-transparent opacity-60" />
+                </div>
+
+                <div className="p-6 flex-grow flex flex-col justify-between space-y-6">
+                  <div className="space-y-2">
+                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{project.category}</span>
+                    <h4 className="text-base font-semibold text-white tracking-tight line-clamp-1">{project.title}</h4>
+                    <p className="text-xs text-slate-400 font-normal line-clamp-1 flex items-center gap-1">
+                      <FiMapPin className="text-[10px] text-slate-500 shrink-0" />
+                      <span>{project.location}</span>
+                    </p>
+                    <p className="text-[11px] text-slate-500 font-medium pt-1 border-t border-white/5">{project.specs}</p>
+                  </div>
+
+                  <div className="border-t border-white/5 pt-4 flex justify-between items-center">
+                    <div>
+                      <span className="text-[9px] uppercase tracking-wider block text-slate-500 font-bold">Valuation Metric</span>
+                      <span className="text-sm font-bold text-white block mt-0.5">{project.price}</span>
+                    </div>
+                    <a href="#contact" className="w-9 h-9 rounded-full bg-white/5 group-hover:bg-white group-hover:text-slate-950 flex items-center justify-center text-slate-400 transition-all text-xs">
+                      <FiArrowRight />
+                    </a>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="w-full py-20 text-center bg-white/[0.01] border border-dashed border-white/10 rounded-2xl">
+            <FiSliders className="text-3xl mx-auto text-slate-600 mb-3" />
+            <p className="text-sm text-slate-400 font-medium">No luxury properties match your selected metrics.</p>
+            <button 
+              onClick={() => { setLocationQuery(''); setPlotSize('All'); setActiveCategory('ALL'); }}
+              className="text-xs text-white underline font-bold uppercase tracking-widest mt-2 block mx-auto cursor-pointer"
+            >
+              Clear filter options
+            </button>
+          </div>
+        )}
       </section>
 
-      {/* ================= ACTION CALL OUT SECTION ================= */}
+      {/* ================= ACTION CALL OUT CONSULTATION HUB ================= */}
       <section id="contact" className="p-6 sm:p-12 max-w-7xl mx-auto py-24">
         <div className="relative bg-white/[0.01] border border-white/5 rounded-[2rem] min-h-[380px] flex flex-col md:flex-row justify-between items-center overflow-hidden p-8 sm:p-16 gap-8 text-left shadow-2xl">
           <div className="absolute inset-0 z-0">
@@ -328,11 +443,15 @@ export default function RafiRealEstate() {
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed max-w-md">Drop your plot details parameters right here. Our lead construction consultant architects will analyze your plot layout specifications within 24 hours.</p>
           </div>
-          <div className="relative z-10 shrink-0">
-            <button className="bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-widest px-8 h-14 rounded-full transition-all flex items-center gap-2 cursor-pointer shadow-2xl hover:scale-102">
-              <span>Book An Appointment</span>
-              <FiArrowUpRight className="text-sm" />
-            </button>
+          <div className="relative z-10 shrink-0 w-full md:w-auto">
+            <form onSubmit={(e) => { e.preventDefault(); alert("Consultation parameters dispatched successfully!"); }} className="space-y-3 bg-[#0A0D14]/90 border border-white/10 p-6 rounded-2xl backdrop-blur-md max-w-sm w-full mx-auto">
+              <input type="text" required placeholder="Your Name" className="w-full h-11 bg-white/5 rounded-lg border border-white/10 text-xs px-3 text-white focus:outline-hidden focus:border-white/30" />
+              <input type="tel" required placeholder="Contact Number" className="w-full h-11 bg-white/5 rounded-lg border border-white/10 text-xs px-3 text-white focus:outline-hidden focus:border-white/30" />
+              <button type="submit" className="w-full h-11 bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold uppercase tracking-widest rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+                <span>Book Appointment</span>
+                <FiArrowUpRight />
+              </button>
+            </form>
           </div>
         </div>
       </section>
